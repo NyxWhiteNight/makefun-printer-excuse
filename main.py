@@ -21,11 +21,20 @@ def output_file():
 
 
 def check_entry(text):
-    """Refuse anything outside the gate: one line, 1 to 160 characters."""
+    """Refuse anything outside the gate: one line, 1 to 160 characters.
+
+    The rules also ban quotation marks wrapping the whole line and want
+    the printer speaking for itself, so both are checked here rather
+    than discovered by the judge.
+    """
     if text != text.strip() or "\n" in text or "\r" in text:
         raise ValueError("one clean line only, no stray whitespace")
     if not 1 <= len(text) <= 160:
         raise ValueError(f"entry is {len(text)} characters; gate allows 1 to 160")
+    if text[0] in "\"'" and text[-1] == text[0]:
+        raise ValueError("no quotation marks around the whole line")
+    if not text.startswith("I "):
+        raise ValueError("the printer speaks in first person or not at all")
 
 
 def main():
